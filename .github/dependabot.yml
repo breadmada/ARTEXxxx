@@ -8,3 +8,40 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "deps(docker)"
+  # Go modules (root go.mod / go.sum).
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps(gomod)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  # Web UI npm dependencies.
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps(npm)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  # api-recon skill script npm dependencies (puppeteer-core).
+  - package-ecosystem: "npm"
+    directory: "/skills/api-recon/scripts"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps(npm)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  # GitHub Actions used by workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps(actions)"

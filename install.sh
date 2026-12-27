@@ -42,7 +42,9 @@ ensure_docker(){
   esac
 }
 
-# install_docker_linux uses get.docker.com only on the distros it supports. That
+# install_docker_linux uses Docker's get.docker.com installer only on the
+# distros it supports, downloaded to a file and confirmed before execution
+# (never piped into a shell). That
 # script keys its repo URL off /etc/os-release ID + codename, so on derivatives
 # such as Kali it writes a repo for a nonexistent release (debian kali-rolling)
 # and leaves apt broken. Other apt-based distros get the distro's own packages.
@@ -54,7 +56,26 @@ install_docker_linux(){
   fi
   case "$id" in
     ubuntu|debian|raspbian|centos|fedora|rhel|sles)
-      curl -fsSL https://get.docker.com | sh
+      # Do NOT pipe a remote script into a shell. Download Docker's installer
+      # to a file, show its SHA-256, and require an explicit confirmation
+      # before executing it. Prefer installing Docker from your distro's
+      # package manager / official docs: https://docs.docker.com/engine/install/
+      local tmp
+      tmp="$(mktemp)"
+      info "downloading Docker installer to $tmp (not executing it yet)"
+      curl -fsSL https://get.docker.com -o "$tmp" || { rm -f "$tmp"; die "download of Docker installer failed"; }
+      if command -v sha256sum >/dev/null 2>&1; then
+        info "installer SHA-256: $(sha256sum "$tmp" | awk '{print $1}')"
+      elif command -v shasum >/dev/null 2>&1; then
+        info "installer SHA-256: $(shasum -a 256 "$tmp" | awk '{print $1}')"
+      fi
+      warn "review $tmp before running it; it will install Docker with root privileges"
+      if [ "$(ask 'Run the downloaded Docker installer now? (y/n)' n)" != y ]; then
+        rm -f "$tmp"
+        die "aborted; install Docker yourself (https://docs.docker.com/engine/install/) and retry"
+      fi
+      sh "$tmp"
+      rm -f "$tmp"
       return ;;
   esac
   command -v apt-get >/dev/null 2>&1 \

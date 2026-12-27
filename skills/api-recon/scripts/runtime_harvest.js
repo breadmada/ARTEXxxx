@@ -32,7 +32,14 @@
  *   "waitMs": 1200, "perRouteMs": 900, "headless": true
  * }
  */
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+// TLS verification stays ON by default. Only disable it when the operator
+// explicitly opts in for an authorized target with a broken/self-signed cert:
+//   ALLOW_INSECURE_TLS=1 node runtime_harvest.js config.json
+//   node runtime_harvest.js config.json --insecure
+if (process.env.ALLOW_INSECURE_TLS === '1' || process.argv.includes('--insecure')) {
+  console.error('[!] WARNING: TLS certificate verification DISABLED (explicit opt-in). Any certificate will be accepted.');
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
 const fs = require('fs');
 const path = require('path');
 
